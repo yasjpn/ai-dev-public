@@ -236,8 +236,8 @@
       var W = box && box.clientWidth ? box.clientWidth : Math.min(window.innerWidth - 56, 824);
       var narrow = W <= 640;
       var disp = (narrow && items.length > 150) ? items.slice(0, 150) : items;
-      var cmax = items[0].c || 1;
-      var cmin = disp[disp.length - 1].c || 0;
+      var cmax = (items[0].s != null ? items[0].s : items[0].c) || 1;
+      var cmin = (disp[disp.length - 1].s != null ? disp[disp.length - 1].s : disp[disp.length - 1].c) || 0;
       var sden = (Math.sqrt(cmax) - Math.sqrt(cmin)) || 1;
       var minF = narrow ? 8 : 10;
       var single = disp.every(function(it){ return it.w.length === 1; });
@@ -246,7 +246,7 @@
       function attempt(maxF, H, tries){
         if(cancelled) return;
         var words = disp.map(function(it){
-          var t = (Math.sqrt(it.c) - Math.sqrt(cmin)) / sden;
+          var t = (Math.sqrt(it.s != null ? it.s : it.c) - Math.sqrt(cmin)) / sden;
           return { text: it.w, c: it.c,
             size: Math.round(minF + (maxF - minF) * t),
             rotate: (!single && stable(it.w) % 9 < 2) ? -90 : 0 };
@@ -269,13 +269,13 @@
       return function(){ cancelled = true; };
     }, [itemsKey, winW]);
     if(!items.length) return html`<p class="empty">データなし</p>`;
-    var max = items[0].c || 1;
+    var max = (items[0].s != null ? items[0].s : items[0].c) || 1;
     var selItem = null;
     items.forEach(function(it){ if(it.w === sel) selItem = it; });
     var entry = (wt && sel && wt[sel]) ? wt[sel] : null;
     var flowBody = html`<div class="cloud">
         ${items.map(function(it){
-          var size = 10 + (it.c / max) * 26;
+          var size = 10 + (((it.s != null ? it.s : it.c) || 0) / max) * 26;
           var color = PALETTE[stable(it.w) % PALETTE.length];
           var rot = stable(it.w) % 5 === 0 ? "rotate(-4deg)" : "none";
           var clickable = !!(wt && wt[it.w]);
